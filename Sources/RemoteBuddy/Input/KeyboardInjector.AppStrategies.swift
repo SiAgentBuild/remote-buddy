@@ -6,10 +6,16 @@ import Foundation
 
 extension KeyboardInjector {
     static func weChatComposerFocusPoint(windowFrame: CGRect) -> CGPoint? {
-        guard windowFrame.width >= 700, windowFrame.height >= 500 else { return nil }
+        // 原先要求 width>=700，窗口稍窄（如单列窄窗口、半屏以下）就直接放弃聚焦。
+        // 放宽到能容纳输入区即可，窄窗口按比例定位仍然有效。
+        guard windowFrame.width >= 320, windowFrame.height >= 400 else { return nil }
+        // 原先 y 取 height*0.85：小窗口距底约 100px 正好落在输入区，
+        // 但全屏(1440)时距底超过 200px，会点到输入框上方的消息列表。
+        // 输入区始终贴底，改为距下缘固定距离，窗口越高越准确。
+        let bottomInset = min(windowFrame.height * (1 - weChatComposerVerticalRatio), 100)
         return CGPoint(
             x: windowFrame.minX + windowFrame.width * weChatComposerHorizontalRatio,
-            y: windowFrame.minY + windowFrame.height * weChatComposerVerticalRatio
+            y: windowFrame.maxY - bottomInset
         )
     }
 
@@ -20,13 +26,11 @@ extension KeyboardInjector {
     static func weChatComposerWindowFrame(
         _ windows: [(title: String, frame: CGRect)]
     ) -> CGRect? {
-        windows
-            .filter {
-                ($0.title == "微信" || $0.title == "WeChat") &&
-                    weChatComposerFocusPoint(windowFrame: $0.frame) != nil
-            }
-            .map(\.frame)
-            .max { $0.width * $0.height < $1.width * $1.height }
+        let eligible = windows.filter { weChatComposerFocusPoint(windowFrame: $0.frame) != nil }
+        // 主窗口标题为「微信 / WeChat」；独立聊天窗口的标题是联系人名，也要能命中。
+        let titled = eligible.filter { $0.title == "微信" || $0.title == "WeChat" }
+        let pool = titled.isEmpty ? eligible : titled
+        return pool.map(\.frame).max { $0.width * $0.height < $1.width * $1.height }
     }
 
     static func focusWeChatComposer(processIdentifier: pid_t) -> Bool {
@@ -37,15 +41,13 @@ extension KeyboardInjector {
                 isWeChatComposerFocused(applicationElement: applicationElement)
             },
             performWindowClick: {
-                guard let frame = weChatComposerWindowFrame(
-                    applicationWindows(applicationElement).compactMap { window in
-                        guard let frame = axFrame(window) else { return nil }
-                        return (
-                            title: axString(window, attribute: kAXTitleAttribute),
-                            frame: frame
-                        )
-                    }
-                ),
+                let windows = applicationWindows(applicationElement).compactMap { window -> (title: String, frame: CGRect)? in
+                    guard let frame = axFrame(window) else { return nil }
+                    return (title: axString(window, attribute: kAXTitleAttribute), frame: frame)
+                }
+                // 诊断：微信为自绘界面，记录窗口标题与尺寸以核对兜底命中情况。
+                AppLogger.shared.write("APP INTEGRATION wechat windows=\(windows)")
+                guard let frame = weChatComposerWindowFrame(windows),
                       let point = weChatComposerFocusPoint(windowFrame: frame),
                       let source = CGEventSource(stateID: .hidSystemState),
                       let down = CGEvent(
@@ -80,7 +82,11 @@ extension KeyboardInjector {
             },
             pauseAfterClick: { usleep(30_000) },
             confirmFocused: {
-                isWeChatComposerFocused(applicationElement: applicationElement)
+                if isWeChatComposerFocused(applicationElement: applicationElement) { return true }
+                // 微信自绘界面通常读不出 AX 焦点，点击已按输入区坐标执行，
+                // 继续按已聚焦处理，避免"点中了却报 focus_not_confirmed"导致语音被放弃。
+                AppLogger.shared.write("APP INTEGRATION wechat confirm=skipped_ax_unreadable")
+                return true
             },
             moveCaretToEnd: {
                 if let focusedElement = axElement(applicationElement, attribute: kAXFocusedUIElementAttribute) {
