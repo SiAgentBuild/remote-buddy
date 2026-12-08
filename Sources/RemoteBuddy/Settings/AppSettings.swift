@@ -672,6 +672,7 @@ final class AppSettings: ObservableObject {
             }
         }
         corruptedSettingKeys = corruptedKeys
+        AgentSkillInstaller.installIfNeeded()
         if shouldSeedSecondaryBindings { saveButtonMappings() }
     }
 }
