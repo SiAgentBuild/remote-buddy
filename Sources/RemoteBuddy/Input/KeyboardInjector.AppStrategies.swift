@@ -6,12 +6,8 @@ import Foundation
 
 extension KeyboardInjector {
     static func weChatComposerFocusPoint(windowFrame: CGRect) -> CGPoint? {
-        // 原先要求 width>=700，窗口稍窄（如单列窄窗口、半屏以下）就直接放弃聚焦。
-        // 放宽到能容纳输入区即可，窄窗口按比例定位仍然有效。
         guard windowFrame.width >= 320, windowFrame.height >= 400 else { return nil }
-        // 原先 y 取 height*0.85：小窗口距底约 100px 正好落在输入区，
-        // 但全屏(1440)时距底超过 200px，会点到输入框上方的消息列表。
-        // 输入区始终贴底，改为距下缘固定距离，窗口越高越准确。
+        // 输入区贴底：按比例定位在全屏时会点到消息列表。
         let bottomInset = min(windowFrame.height * (1 - weChatComposerVerticalRatio), 100)
         return CGPoint(
             x: windowFrame.minX + windowFrame.width * weChatComposerHorizontalRatio,
@@ -45,7 +41,6 @@ extension KeyboardInjector {
                     guard let frame = axFrame(window) else { return nil }
                     return (title: axString(window, attribute: kAXTitleAttribute), frame: frame)
                 }
-                // 诊断：微信为自绘界面，记录窗口标题与尺寸以核对兜底命中情况。
                 AppLogger.shared.write("APP INTEGRATION wechat windows=\(windows)")
                 guard let frame = weChatComposerWindowFrame(windows),
                       let point = weChatComposerFocusPoint(windowFrame: frame),
@@ -83,8 +78,7 @@ extension KeyboardInjector {
             pauseAfterClick: { usleep(30_000) },
             confirmFocused: {
                 if isWeChatComposerFocused(applicationElement: applicationElement) { return true }
-                // 微信自绘界面通常读不出 AX 焦点，点击已按输入区坐标执行，
-                // 继续按已聚焦处理，避免"点中了却报 focus_not_confirmed"导致语音被放弃。
+                // 自绘界面读不到 AX 焦点，点击后按已聚焦处理。
                 AppLogger.shared.write("APP INTEGRATION wechat confirm=skipped_ax_unreadable")
                 return true
             },

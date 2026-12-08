@@ -366,7 +366,6 @@ extension KeyboardInjector {
             "matches=\(candidates.filter { integratedComposerScore($0.snapshot, integration: integration, windowFrame: frame) != nil }.count) " +
             "nodes=\(scannedNodes) truncated=\(scanTruncated) " +
             "elapsed_ms=\(Int((ProcessInfo.processInfo.systemUptime - scanStarted) * 1_000))")
-        // 诊断：记录候选输入框的实际 AX 属性，便于核对识别是否符合预期。
         for candidate in candidates {
             let s = candidate.snapshot
             AppLogger.shared.write("APP INTEGRATION candidate role=\(s.role) enabled=\(s.enabled) " +
@@ -426,8 +425,7 @@ extension KeyboardInjector {
             }
         )
         guard focusOutcome.resolved, canContinue() else {
-            // 微信是自绘界面，AX 扫描通常拿不到候选（nodes=1），语音集成此前没有兜底。
-            // 回退到项目已有的、点击后会确认焦点的窗口坐标方案；确认失败仍按不可用处理。
+            // 微信自绘界面拿不到 AX 候选，回退到窗口坐标点击。
             if integration == .weChat, canContinue(),
                focusWeChatComposer(processIdentifier: processIdentifier) {
                 AppLogger.shared.write("APP INTEGRATION wechat fallback=window_click result=focused")
@@ -749,8 +747,7 @@ extension KeyboardInjector {
                            "向 claude 发送消息", "回复 claude", "给 claude 发消息", "输入消息", "输入提示词",
                            // Code 标签页输入框的 AXTitle / AXDescription 恒为 "Prompt"（placeholder 为空）。
                            "prompt"]
-            // Claude 桌面版 Code 标签页的输入框使用另一组文案，与 Chat 标签页不同。
-            // 取自当前桌面版前端 bundle 的 placeholder / aria-label。
+            // Code 标签页使用另一组 placeholder 文案。
             let codeComposerHints = ["describe a task or ask a question",
                                      "reply at any time, even when claude is working",
                                      "type / for commands",
