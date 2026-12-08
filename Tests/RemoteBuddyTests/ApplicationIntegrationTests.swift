@@ -1483,6 +1483,28 @@ struct ApplicationIntegrationTests {
             semanticText: "search_bar",
             isFocused: true
         ))
+
+        // Post-click confirmation only falls back when AX exposes no focused element at all.
+        #expect(KeyboardInjector.confirmWeChatComposerAfterClick(
+            hasReadableFocusedElement: true,
+            isComposerFocused: true,
+            canContinue: true
+        ))
+        #expect(!KeyboardInjector.confirmWeChatComposerAfterClick(
+            hasReadableFocusedElement: true,
+            isComposerFocused: false,
+            canContinue: true
+        ))
+        #expect(KeyboardInjector.confirmWeChatComposerAfterClick(
+            hasReadableFocusedElement: false,
+            isComposerFocused: false,
+            canContinue: true
+        ))
+        #expect(!KeyboardInjector.confirmWeChatComposerAfterClick(
+            hasReadableFocusedElement: false,
+            isComposerFocused: false,
+            canContinue: false
+        ))
     }
 
     @Test func composerCaretMoveShortcutRespectsPhysicalModifiers() {
