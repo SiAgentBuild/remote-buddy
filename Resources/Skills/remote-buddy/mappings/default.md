@@ -29,7 +29,6 @@
 | | 主页双击 / 长按 | `Cmd+Shift+I` 模型菜单 / `Cmd+Shift+M` 权限菜单 |
 | | 菜单双击 | `Cmd+N` 新会话 |
 | | 电源长按 | `Cmd+W` 关闭当前会话 |
-| **微信** | OK 长按 | **`commandReturn`（⌘+Enter）换行** |
 | **QQ音乐** | OK | `playPause` |
 | | ← / → | 上一曲 / 下一曲 |
 | | TV | `playPause`；菜单设 `disabled` |

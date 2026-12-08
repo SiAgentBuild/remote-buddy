@@ -22,7 +22,7 @@
 ## 推荐映射
 
 与 [mappings/default.md](../mappings/default.md) 基线一致；
-应用差异见 `apps/`（Claude 桌面版、微信、QQ音乐）。
+应用差异见 `apps/`（Claude 桌面版、QQ音乐）。
 
 ## 配对与失效排查
 
