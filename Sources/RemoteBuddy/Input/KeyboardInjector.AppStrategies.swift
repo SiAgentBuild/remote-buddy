@@ -41,7 +41,6 @@ extension KeyboardInjector {
                     guard let frame = axFrame(window) else { return nil }
                     return (title: axString(window, attribute: kAXTitleAttribute), frame: frame)
                 }
-                AppLogger.shared.write("APP INTEGRATION wechat windows=\(windows)")
                 guard let frame = weChatComposerWindowFrame(windows),
                       let point = weChatComposerFocusPoint(windowFrame: frame),
                       let source = CGEventSource(stateID: .hidSystemState),

@@ -366,12 +366,6 @@ extension KeyboardInjector {
             "matches=\(candidates.filter { integratedComposerScore($0.snapshot, integration: integration, windowFrame: frame) != nil }.count) " +
             "nodes=\(scannedNodes) truncated=\(scanTruncated) " +
             "elapsed_ms=\(Int((ProcessInfo.processInfo.systemUptime - scanStarted) * 1_000))")
-        for candidate in candidates {
-            let s = candidate.snapshot
-            AppLogger.shared.write("APP INTEGRATION candidate role=\(s.role) enabled=\(s.enabled) " +
-                "id=\(s.identifier) title=\(s.title) desc=\(s.description) help=\(s.help) " +
-                "placeholder=\(s.placeholder) frame=\(String(describing: s.frame))")
-        }
         let targetIsCurrent = {
             guard canContinue(), !VoiceInputDestinationSnapshot.system().isSensitiveDestination,
                   let current = axElement(app, attribute: kAXFocusedWindowAttribute),
