@@ -757,17 +757,19 @@ extension KeyboardInjector {
         case .claude:
             let identifiers = ["chat-input", "prompt-textarea", "prompt-editor"]
             let prompts = ["write your prompt to claude", "write your reply to claude", "write your draft", "write your message",
-                           "向 claude 发送消息", "回复 claude", "给 claude 发消息", "输入消息", "输入提示词",
-                           // Code 标签页输入框的 AXTitle / AXDescription 恒为 "Prompt"（placeholder 为空）。
-                           "prompt"]
-            // Code 标签页使用另一组 placeholder 文案。
+                           "向 claude 发送消息", "回复 claude", "给 claude 发消息", "输入消息", "输入提示词"]
+            // Code 标签页输入框的 AXTitle / AXDescription 恒为 "Prompt"（placeholder 为空），
+            // 或使用独立的 placeholder 文案；仅在 AXTextArea 上放行以免误命中单行输入框。
             let codeComposerHints = ["describe a task or ask a question",
                                      "reply at any time, even when claude is working",
                                      "type / for commands",
                                      "type / for skills"]
             return identifiers.contains(candidate.identifier.lowercased())
                 || labels.contains(where: prompts.contains)
-                || labels.contains { label in codeComposerHints.contains(where: label.hasPrefix) }
+                || (candidate.role == "AXTextArea" && (
+                    labels.contains("prompt")
+                    || labels.contains { label in codeComposerHints.contains(where: label.hasPrefix) }
+                ))
         case .deepSeek:
             return candidate.role == "AXTextArea" && labels.contains {
                 $0.hasPrefix("message or run a task")
