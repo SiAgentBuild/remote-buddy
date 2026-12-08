@@ -1,18 +1,20 @@
-# QQ音乐推荐映射（媒体播放布局）
+# QQ音乐 推荐映射
 
 bundle id：`com.tencent.QQMusicMac`
 
-遵循通用媒体习惯（Siri Remote / 电视遥控器 / 车机）：**中间 OK=播放暂停，左右=切歌，上下=列表导航，音量键=音量**。
+## 与基线的差异
 
-| 键 | 单击 | 说明 |
-|---|---|---|
-| **OK** | `playPause` | 播放 / 暂停 |
-| **←** | `previousCommandLeft` | 上一曲 |
-| **→** | `nextCommandRight` | 下一曲 |
-| ↑ / ↓ | 保持方向键 | 列表选择，不要改成切歌 |
-| TV | `playPause` | 备用播放/暂停 |
-| 菜单 | `disabled` | 播放器里无意义，避免误触 Tab |
-| 音量 ± | 系统音量 | 保持 |
+| 键 | 单击 | 双击 | 长按 |
+|---|---|---|---|
+| OK | `playPause` | 继承基线 | `disabled` |
+| ← | `previousCommandLeft`（上一曲） | — | — |
+| → | `nextCommandRight`（下一曲） | — | — |
+| TV | `playPause` | `disabled` | 继承基线 |
+| 菜单 | `disabled` | 继承基线 | 继承基线 |
+
+未列出的键继承全局基线；↑ / ↓ 保持方向键用于列表导航，不要改为切歌。
+
+## 配置片段
 
 ```json
 "com.tencent.QQMusicMac": {
@@ -27,4 +29,7 @@ bundle id：`com.tencent.QQMusicMac`
 }
 ```
 
-注意：菜单键若不做禁用处理，会继承全局的 Tab，在播放器里没有意义。
+## 配置注意
+
+- 媒体播放遵循通用布局：OK = 播放/暂停，左右 = 切歌，上下 = 列表导航，音量键 = 音量。
+- 菜单键必须显式设为 `disabled`，否则会继承基线的 Tab，在播放器中无意义。

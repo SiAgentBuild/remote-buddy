@@ -1,5 +1,31 @@
 # 存储结构与合法取值
 
+## 先识别用户当前连接的遥控器（不要猜型号）
+
+```bash
+defaults read com.zfdang.remote-buddy.fix selectedRemoteProfileID
+plutil -extract remoteDeviceProfiles raw -o - \
+  ~/Library/Preferences/com.zfdang.remote-buddy.fix.plist | base64 -D
+```
+
+输出里取 **与 `selectedRemoteProfileID` 相同 id** 的那个 profile，读它的：
+
+- `model`：型号标识（`rc001` / `rc003` / `g9n9n` / `t1` …）
+- `lastObservedSystemName`：系统看到的设备名，例如「小米蓝牙语音遥控器」
+
+按 `model` 选设备文档：
+
+| model | 读哪份 |
+|---|---|
+| `rc001` / `rc003` | `devices/xiaomi.md` |
+| `g9n9n` | `devices/chromecast-g9n9n.md` |
+| `t1` | `devices/t1.md` |
+| 其它 / 读不到 / 有多台设备 | **先问用户**，不要默认按小米处理 |
+
+原版配置域用 `com.zfdang.remote-buddy`；如需确认是否在线，可配合
+`system_profiler SPBluetoothDataType` 看设备是否仍连接。
+
+
 ## 存储位置
 
 - `remoteDeviceProfiles`: `[{id, model, mappings, gainDB, ...}]`，按 `selectedRemoteProfileID` 选中设备
