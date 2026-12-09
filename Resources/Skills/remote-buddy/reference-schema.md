@@ -10,7 +10,7 @@ plutil -extract remoteDeviceProfiles raw -o - \
 
 输出里取 **与 `selectedRemoteProfileID` 相同 id** 的那个 profile，读它的：
 
-- `model`：型号标识（`rc001` / `rc003` / `g9n9n` / `t1` …）
+- `model`：型号标识（`rc001` / `rc003` / `chromecast_voice_remote` / `t1_remote` …）
 - `lastObservedSystemName`：系统看到的设备名，例如「小米蓝牙语音遥控器」
 
 按 `model` 选设备文档：
@@ -18,8 +18,8 @@ plutil -extract remoteDeviceProfiles raw -o - \
 | model | 读哪份 |
 |---|---|
 | `rc001` / `rc003` | `devices/xiaomi.md` |
-| `g9n9n` | `devices/chromecast-g9n9n.md` |
-| `t1` | `devices/t1.md` |
+| `chromecast_voice_remote` | `devices/chromecast-g9n9n.md` |
+| `t1_remote` | `devices/t1.md` |
 | 其它 / 读不到 / 有多台设备 | **先问用户**，不要默认按小米处理 |
 
 原版配置域用 `com.zfdang.remote-buddy`；如需确认是否在线，可配合
@@ -71,7 +71,7 @@ Command=1048576 · Shift=131072 · Control=262144 · Option=524288 · Fn=8388608
 ## 常用 keyCode
 
 Return 36 · Tab 48 · Esc 53 · Delete 51 · Space 49
-J 38 · R 15 · C 8 · O 31 · G 5 · M 46 · I 34 · D 4 · N 45 · W 13
+J 38 · R 15 · C 8 · O 31 · G 5 · M 46 · I 34 · D 2 · N 45 · W 13
 [ 33 · ] 30 · / 44 · 1 18（Shift+1=!）· 2 19（Shift+2=@）
 方向：左 123 右 124 下 125 上 126
 

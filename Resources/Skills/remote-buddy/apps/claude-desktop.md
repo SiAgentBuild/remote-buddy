@@ -21,12 +21,25 @@ bundle id：`com.anthropic.claudefordesktop`
 ```json
 "left":  {"singleClick": {"action":"customShortcut","shortcut":{"keyCode":33,"modifierFlagsRawValue":1179648,"keyLabel":"Cmd-Shift-["}}},
 "right": {"singleClick": {"action":"customShortcut","shortcut":{"keyCode":30,"modifierFlagsRawValue":1179648,"keyLabel":"Cmd-Shift-]"}}},
-"ok":    {"doubleClick": {"action":"customShortcut","shortcut":{"keyCode":4,"modifierFlagsRawValue":1179648,"keyLabel":"Cmd-Shift-D"}},
+"up":    {"singleClick": {"action":"arrowUp"}},
+"down":  {"singleClick": {"action":"arrowDown"}},
+"ok":    {"singleClick": {"action":"returnKey"},
+          "doubleClick": {"action":"customShortcut","shortcut":{"keyCode":2,"modifierFlagsRawValue":1179648,"keyLabel":"Cmd-Shift-D"}},
           "longPress": {"action":"shiftReturn"}},
-"home":  {"doubleClick": {"action":"customShortcut","shortcut":{"keyCode":34,"modifierFlagsRawValue":1179648,"keyLabel":"Cmd-Shift-I"}},
+"back":  {"singleClick": {"action":"escape"},
+          "longPress": {"action":"customShortcut","shortcut":{"keyCode":13,"modifierFlagsRawValue":1048576,"keyLabel":"Cmd-W"}}},
+"home":  {"singleClick": {"action":"appSwitcher"},
+          "doubleClick": {"action":"customShortcut","shortcut":{"keyCode":34,"modifierFlagsRawValue":1179648,"keyLabel":"Cmd-Shift-I"}},
           "longPress": {"action":"customShortcut","shortcut":{"keyCode":46,"modifierFlagsRawValue":1179648,"keyLabel":"Cmd-Shift-M"}}},
-"menu":  {"doubleClick": {"action":"customShortcut","shortcut":{"keyCode":45,"modifierFlagsRawValue":1048576,"keyLabel":"Cmd-N"}}},
-"power": {"longPress": {"action":"customShortcut","shortcut":{"keyCode":13,"modifierFlagsRawValue":1048576,"keyLabel":"Cmd-W"}}}
+"menu":  {"singleClick": {"action":"tab"},
+          "doubleClick": {"action":"customShortcut","shortcut":{"keyCode":45,"modifierFlagsRawValue":1048576,"keyLabel":"Cmd-N"}},
+          "longPress": {"action":"customShortcut","shortcut":{"keyCode":44,"modifierFlagsRawValue":1048576,"keyLabel":"Cmd-/"}}},
+"tv":    {"singleClick": {"action":"customShortcut","shortcut":{"keyCode":19,"modifierFlagsRawValue":131072,"keyLabel":"@"}},
+          "doubleClick": {"action":"customShortcut","shortcut":{"keyCode":44,"modifierFlagsRawValue":0,"keyLabel":"/"}},
+          "longPress": {"action":"customShortcut","shortcut":{"keyCode":31,"modifierFlagsRawValue":262144,"keyLabel":"^o"}}},
+"power": {"singleClick": {"action":"deleteBackward"},
+          "doubleClick": {"action":"commandDelete"},
+          "longPress": {"action":"escape"}}
 ```
 
 ## 配置注意

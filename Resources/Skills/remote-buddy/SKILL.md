@@ -5,6 +5,12 @@ description: 配置遥控搭子遥控器的按键映射（单击/双击/长按�
 
 # 遥控搭子按键映射
 
+## 手动安装
+
+需要作为 Claude Code skill 使用时，在本目录执行 `zsh install.sh`，
+仅在显式运行时复制到 `~/.claude/skills/remote-buddy/`（已存在则跳过，不覆盖）。
+App 不会在启动时自动安装。
+
 ## 核心规则
 
 - `buttonBindings` 仅接受动作字符串；对象形式会解码失败并重置配置。
